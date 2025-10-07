@@ -1,0 +1,156 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-2xl w-full">
+    <div class="card">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-gray-900">Create Account</h2>
+        <p class="mt-2 text-gray-600">Join CareerBoost today</p>
+      </div>
+
+      <!-- Error Alert -->
+      <div *ngIf="error" class="bg-danger-50 border border-danger-500 text-danger-700 px-4 py-3 rounded mb-4">
+        {{ error }}
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <!-- Role Selection -->
+        <div class="mb-6">
+          <label class="form-label">I am a</label>
+          <div class="grid grid-cols-2 gap-4">
+            <label class="flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all"
+                   [class.border-primary-600]="f['role'].value === 'job_seeker'"
+                   [class.bg-primary-50]="f['role'].value === 'job_seeker'">
+              <input type="radio" formControlName="role" value="job_seeker" class="mr-3">
+              <div>
+                <div class="font-semibold">Job Seeker</div>
+                <div class="text-sm text-gray-600">Looking for opportunities</div>
+              </div>
+            </label>
+            <label class="flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all"
+                   [class.border-primary-600]="f['role'].value === 'employer'"
+                   [class.bg-primary-50]="f['role'].value === 'employer'">
+              <input type="radio" formControlName="role" value="employer" class="mr-3">
+              <div>
+                <div class="font-semibold">Employer</div>
+                <div class="text-sm text-gray-600">Hiring talent</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Name Fields -->
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="form-label">First Name</label>
+            <input
+              type="text"
+              formControlName="firstName"
+              class="form-input"
+              [class.border-danger-500]="f['firstName'].invalid && f['firstName'].touched"
+              placeholder="John"
+            />
+            <div *ngIf="f['firstName'].invalid && f['firstName'].touched" class="form-error">
+              First name is required
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Last Name</label>
+            <input
+              type="text"
+              formControlName="lastName"
+              class="form-input"
+              [class.border-danger-500]="f['lastName'].invalid && f['lastName'].touched"
+              placeholder="Doe"
+            />
+            <div *ngIf="f['lastName'].invalid && f['lastName'].touched" class="form-error">
+              Last name is required
+            </div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-4">
+          <label class="form-label">Email Address</label>
+          <input
+            type="email"
+            formControlName="email"
+            class="form-input"
+            [class.border-danger-500]="f['email'].invalid && f['email'].touched"
+            placeholder="john@example.com"
+          />
+          <div *ngIf="f['email'].invalid && f['email'].touched" class="form-error">
+            <span *ngIf="f['email'].errors?.['required']">Email is required</span>
+            <span *ngIf="f['email'].errors?.['email']">Please enter a valid email</span>
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="mb-4">
+          <label class="form-label">Phone Number (Optional)</label>
+          <input
+            type="tel"
+            formControlName="phone"
+            class="form-input"
+            placeholder="+1 (555) 000-0000"
+          />
+        </div>
+
+        <!-- Company Name (for employers) -->
+        <div class="mb-4" *ngIf="isEmployer">
+          <label class="form-label">Company Name</label>
+          <input
+            type="text"
+            formControlName="companyName"
+            class="form-input"
+            [class.border-danger-500]="f['companyName'].invalid && f['companyName'].touched"
+            placeholder="Acme Corporation"
+          />
+          <div *ngIf="f['companyName'].invalid && f['companyName'].touched" class="form-error">
+            Company name is required for employers
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-6">
+          <label class="form-label">Password</label>
+          <input
+            type="password"
+            formControlName="password"
+            class="form-input"
+            [class.border-danger-500]="f['password'].invalid && f['password'].touched"
+            placeholder="At least 6 characters"
+          />
+          <div *ngIf="f['password'].invalid && f['password'].touched" class="form-error">
+            <span *ngIf="f['password'].errors?.['required']">Password is required</span>
+            <span *ngIf="f['password'].errors?.['minlength']">Password must be at least 6 characters</span>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="w-full btn btn-primary"
+          [disabled]="loading || registerForm.invalid"
+        >
+          <span *ngIf="!loading">Create Account</span>
+          <span *ngIf="loading" class="flex items-center justify-center">
+            <svg class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Creating account...
+          </span>
+        </button>
+      </form>
+
+      <!-- Login Link -->
+      <div class="mt-6 text-center">
+        <p class="text-gray-600">
+          Already have an account?
+          <a routerLink="/auth/login" class="text-primary-600 hover:text-primary-700 font-medium">
+            Sign in
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

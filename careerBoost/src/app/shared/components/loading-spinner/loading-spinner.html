@@ -1,0 +1,15 @@
+<div 
+  [class.fixed]="fullScreen"
+  [class.inset-0]="fullScreen"
+  [class.bg-white]="fullScreen"
+  [class.bg-opacity-75]="fullScreen"
+  [class.z-50]="fullScreen"
+  class="flex flex-col items-center justify-center"
+  [class.min-h-screen]="fullScreen"
+>
+  <div 
+    [ngClass]="sizeClasses"
+    class="border-4 border-gray-200 border-t-primary-600 rounded-full animate-spin"
+  ></div>
+  <p *ngIf="message" class="mt-4 text-gray-600">{{ message }}</p>
+</div>

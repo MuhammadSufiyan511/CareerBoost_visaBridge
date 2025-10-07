@@ -1,0 +1,123 @@
+<header class="bg-white shadow-md sticky top-0 z-50">
+  <nav class="container mx-auto px-4">
+    <div class="flex justify-between items-center h-16">
+      <!-- Logo -->
+      <div class="flex items-center">
+        <a routerLink="/" class="text-2xl font-bold text-primary-600">
+          CareerBoost
+        </a>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden md:flex items-center space-x-6">
+        <a routerLink="/jobs" routerLinkActive="text-primary-600" class="text-gray-700 hover:text-primary-600 transition">
+          Browse Jobs
+        </a>
+
+        <ng-container *ngIf="!isAuthenticated">
+          <a routerLink="/auth/login" class="text-gray-700 hover:text-primary-600 transition">
+            Sign In
+          </a>
+          <a routerLink="/auth/register" class="btn btn-primary">
+            Get Started
+          </a>
+        </ng-container>
+
+        <ng-container *ngIf="isAuthenticated && currentUser">
+          <!-- Role-specific links -->
+          <a *ngIf="currentUser.role === 'employer'" routerLink="/jobs/create" class="text-gray-700 hover:text-primary-600 transition">
+            Post a Job
+          </a>
+          <a *ngIf="currentUser.role === 'job_seeker'" routerLink="/job-seeker/saved-jobs" class="text-gray-700 hover:text-primary-600 transition">
+            Saved Jobs
+          </a>
+
+          <!-- Profile Dropdown -->
+          <div class="relative">
+            <button 
+              (click)="toggleProfileMenu()"
+              class="flex items-center space-x-2 text-gray-700 hover:text-primary-600 focus:outline-none"
+            >
+              <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center">
+                <span class="text-primary-600 font-semibold">
+                  {{ currentUser.firstName.charAt(0) }}{{ currentUser.lastName.charAt(0) }}
+                </span>
+              </div>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div 
+              *ngIf="isProfileMenuOpen"
+              class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 border border-gray-200"
+            >
+              <div class="px-4 py-2 border-b border-gray-200">
+                <p class="font-semibold text-gray-900">{{ currentUser.firstName }} {{ currentUser.lastName }}</p>
+                <p class="text-sm text-gray-500">{{ currentUser.email }}</p>
+              </div>
+              <a [routerLink]="dashboardLink" (click)="closeMenus()" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                Dashboard
+              </a>
+              <a routerLink="/profile" (click)="closeMenus()" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                Profile
+              </a>
+              <a routerLink="/profile/change-password" (click)="closeMenus()" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                Change Password
+              </a>
+              <button (click)="logout()" class="w-full text-left px-4 py-2 text-danger-600 hover:bg-gray-100">
+                Logout
+              </button>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button 
+        (click)="toggleMenu()"
+        class="md:hidden p-2 rounded-lg hover:bg-gray-100"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path *ngIf="!isMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          <path *ngIf="isMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div *ngIf="isMenuOpen" class="md:hidden py-4 border-t border-gray-200">
+      <a routerLink="/jobs" (click)="closeMenus()" class="block py-2 text-gray-700 hover:text-primary-600">
+        Browse Jobs
+      </a>
+
+      <ng-container *ngIf="!isAuthenticated">
+        <a routerLink="/auth/login" (click)="closeMenus()" class="block py-2 text-gray-700 hover:text-primary-600">
+          Sign In
+        </a>
+        <a routerLink="/auth/register" (click)="closeMenus()" class="block py-2 text-gray-700 hover:text-primary-600">
+          Get Started
+        </a>
+      </ng-container>
+
+      <ng-container *ngIf="isAuthenticated && currentUser">
+        <a [routerLink]="dashboardLink" (click)="closeMenus()" class="block py-2 text-gray-700 hover:text-primary-600">
+          Dashboard
+        </a>
+        <a *ngIf="currentUser.role === 'employer'" routerLink="/jobs/create" (click)="closeMenus()" class="block py-2 text-gray-700 hover:text-primary-600">
+          Post a Job
+        </a>
+        <a *ngIf="currentUser.role === 'job_seeker'" routerLink="/job-seeker/saved-jobs" (click)="closeMenus()" class="block py-2 text-gray-700 hover:text-primary-600">
+          Saved Jobs
+        </a>
+        <a routerLink="/profile" (click)="closeMenus()" class="block py-2 text-gray-700 hover:text-primary-600">
+          Profile
+        </a>
+        <button (click)="logout()" class="w-full text-left py-2 text-danger-600">
+          Logout
+        </button>
+      </ng-container>
+    </div>
+  </nav>
+</header>

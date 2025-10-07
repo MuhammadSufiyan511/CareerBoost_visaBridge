@@ -1,0 +1,153 @@
+<div class="flex flex-col min-h-screen">
+  <app-header></app-header>
+
+  <main class="flex-1 bg-gray-50 py-8">
+    <div class="container mx-auto px-4">
+      <!-- Page Header -->
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Find Your Dream Job</h1>
+        <p class="text-gray-600">Browse through thousands of job opportunities</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="card mb-6">
+        <form [formGroup]="filterForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <!-- Search -->
+          <div class="md:col-span-2">
+            <input
+              type="text"
+              formControlName="search"
+              placeholder="Job title, keywords..."
+              class="form-input"
+            />
+          </div>
+
+          <!-- Location -->
+          <div>
+            <input
+              type="text"
+              formControlName="location"
+              placeholder="Location"
+              class="form-input"
+            />
+          </div>
+
+          <!-- Job Type -->
+          <div>
+            <select formControlName="jobType" class="form-input">
+              <option *ngFor="let type of jobTypes" [value]="type.value">
+                {{ type.label }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Remote Filter -->
+          <div class="flex items-center">
+            <label class="flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                formControlName="isRemote"
+                class="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+              />
+              <span class="ml-2 text-gray-700">Remote only</span>
+            </label>
+          </div>
+
+          <!-- Clear Filters -->
+          <div class="flex items-center">
+            <button
+              type="button"
+              (click)="clearFilters()"
+              class="text-primary-600 hover:text-primary-700 font-medium"
+            >
+              Clear filters
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Loading State -->
+      <app-loading-spinner *ngIf="loading" [size]="'lg'" [message]="'Loading jobs...'"></app-loading-spinner>
+
+      <!-- Job List -->
+      <div *ngIf="!loading">
+        <div *ngIf="jobs.length === 0" class="text-center py-12">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <h3 class="mt-2 text-lg font-medium text-gray-900">No jobs found</h3>
+          <p class="mt-1 text-gray-500">Try adjusting your filters to find more results</p>
+        </div>
+
+        <div class="space-y-4" *ngIf="jobs.length > 0">
+          <div *ngFor="let job of jobs" class="card hover:shadow-lg transition-shadow cursor-pointer">
+            <a [routerLink]="['/jobs', job.id]" class="block">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <div class="flex items-center gap-3 mb-2">
+                    <img 
+                      *ngIf="job.company_logo" 
+                      [src]="job.company_logo" 
+                      [alt]="job.company_name"
+                      class="w-12 h-12 rounded object-cover"
+                    />
+                    <div *ngIf="!job.company_logo" class="w-12 h-12 rounded bg-primary-100 flex items-center justify-center">
+                      <span class="text-primary-600 font-semibold text-lg">
+                        {{ job.company_name?.charAt(0) || 'C' }}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 class="text-xl font-semibold text-gray-900 hover:text-primary-600">
+                        {{ job.title }}
+                      </h3>
+                      <p class="text-gray-600">{{ job.company_name }}</p>
+                    </div>
+                  </div>
+
+                  <p class="text-gray-600 mb-3 line-clamp-2">{{ job.description }}</p>
+
+                  <div class="flex flex-wrap gap-2 mb-3">
+                    <span class="badge badge-primary">{{ getJobTypeLabel(job.job_type) }}</span>
+                    <span class="badge badge-gray" *ngIf="job.location">
+                      📍 {{ job.location }}
+                    </span>
+                    <span class="badge badge-success" *ngIf="job.is_remote">🏠 Remote</span>
+                    <span class="badge badge-gray" *ngIf="job.experience_level">
+                      {{ job.experience_level }}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center justify-between text-sm text-gray-500">
+                    <span class="font-medium text-primary-600">
+                      {{ formatSalary(job.salary_min, job.salary_max, job.salary_currency) }}
+                    </span>
+                    <span>{{ getTimeAgo(job.created_at) }}</span>
+                  </div>
+                </div>
+
+                <div class="ml-4">
+                  <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                  </svg>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-8" *ngIf="jobs.length > 0">
+          <app-pagination
+            [currentPage]="pagination.currentPage"
+            [totalPages]="pagination.totalPages"
+            [totalItems]="pagination.totalJobs"
+            [itemsPerPage]="pagination.limit"
+            (pageChange)="onPageChange($event)"
+          ></app-pagination>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>

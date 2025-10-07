@@ -1,0 +1,194 @@
+<div class="flex flex-col min-h-screen">
+  <app-header></app-header>
+
+  <main class="flex-1 bg-gray-50 py-8">
+    <app-loading-spinner *ngIf="loading" [fullScreen]="true"></app-loading-spinner>
+
+    <div *ngIf="!loading && job" class="container mx-auto px-4">
+      <!-- Back Button -->
+      <button 
+        routerLink="/jobs"
+        class="mb-6 flex items-center text-gray-600 hover:text-primary-600 transition"
+      >
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Back to Jobs
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Job Header -->
+          <div class="card">
+            <div class="flex items-start gap-4 mb-6">
+              <img 
+                *ngIf="job.company_logo" 
+                [src]="job.company_logo" 
+                [alt]="job.company_name"
+                class="w-20 h-20 rounded object-cover"
+              />
+              <div *ngIf="!job.company_logo" class="w-20 h-20 rounded bg-primary-100 flex items-center justify-center">
+                <span class="text-primary-600 font-semibold text-2xl">
+                  {{ job.company_name?.charAt(0) || 'C' }}
+                </span>
+              </div>
+              <div class="flex-1">
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ job.title }}</h1>
+                <p class="text-xl text-gray-600 mb-3">{{ job.company_name }}</p>
+                <div class="flex flex-wrap gap-2">
+                  <span class="badge badge-primary">{{ getJobTypeLabel(job.job_type) }}</span>
+                  <span class="badge badge-gray" *ngIf="job.location">📍 {{ job.location }}</span>
+                  <span class="badge badge-success" *ngIf="job.is_remote">🏠 Remote</span>
+                  <span class="badge badge-gray" *ngIf="job.experience_level">{{ job.experience_level }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+              <div>
+                <p class="text-sm text-gray-500">Salary</p>
+                <p class="text-lg font-semibold text-primary-600">
+                  {{ formatSalary(job.salary_min, job.salary_max, job.salary_currency) }}
+                </p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Posted</p>
+                <p class="text-lg font-semibold">{{ getTimeAgo(job.created_at) }}</p>
+              </div>
+              <div *ngIf="job.positions_available">
+                <p class="text-sm text-gray-500">Positions</p>
+                <p class="text-lg font-semibold">{{ job.positions_available }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Job Description -->
+          <div class="card">
+            <h2 class="text-2xl font-bold mb-4">Job Description</h2>
+            <div class="prose max-w-none text-gray-700 whitespace-pre-line">
+              {{ job.description }}
+            </div>
+          </div>
+
+          <!-- Responsibilities -->
+          <div class="card" *ngIf="job.responsibilities">
+            <h2 class="text-2xl font-bold mb-4">Responsibilities</h2>
+            <div class="prose max-w-none text-gray-700 whitespace-pre-line">
+              {{ job.responsibilities }}
+            </div>
+          </div>
+
+          <!-- Requirements -->
+          <div class="card" *ngIf="job.requirements">
+            <h2 class="text-2xl font-bold mb-4">Requirements</h2>
+            <div class="prose max-w-none text-gray-700 whitespace-pre-line">
+              {{ job.requirements }}
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="card" *ngIf="job.skills_required && job.skills_required.length > 0">
+            <h2 class="text-2xl font-bold mb-4">Required Skills</h2>
+            <div class="flex flex-wrap gap-2">
+              <span 
+                *ngFor="let skill of job.skills_required" 
+                class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
+              >
+                {{ skill }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Benefits -->
+          <div class="card" *ngIf="job.benefits">
+            <h2 class="text-2xl font-bold mb-4">Benefits</h2>
+            <div class="prose max-w-none text-gray-700 whitespace-pre-line">
+              {{ job.benefits }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1">
+          <div class="card sticky top-24 space-y-4">
+            <!-- Action Buttons -->
+            <div *ngIf="isJobSeeker" class="space-y-3">
+              <button 
+                (click)="applyToJob()"
+                class="w-full btn btn-primary"
+              >
+                Apply Now
+              </button>
+              <button 
+                (click)="toggleSaveJob()"
+                [disabled]="savingJob"
+                class="w-full btn btn-outline flex items-center justify-center gap-2"
+              >
+                <svg class="w-5 h-5" [class.fill-primary-600]="isSaved" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                </svg>
+                {{ isSaved ? 'Saved' : 'Save Job' }}
+              </button>
+            </div>
+
+            <div *ngIf="!isAuthenticated" class="space-y-3">
+              <button 
+                routerLink="/auth/login"
+                [queryParams]="{returnUrl: '/jobs/' + job.id}"
+                class="w-full btn btn-primary"
+              >
+                Sign in to Apply
+              </button>
+            </div>
+
+            <div *ngIf="canEdit" class="space-y-3">
+              <button 
+                [routerLink]="['/jobs', job.id, 'edit']"
+                class="w-full btn btn-primary"
+              >
+                Edit Job
+              </button>
+              <button 
+                [routerLink]="['/employer/applications', job.id]"
+                class="w-full btn btn-outline"
+              >
+                View Applications ({{ job.applications_count || 0 }})
+              </button>
+            </div>
+
+            <!-- Job Info -->
+            <div class="pt-4 border-t border-gray-200 space-y-3">
+              <div>
+                <p class="text-sm text-gray-500 mb-1">Job Type</p>
+                <p class="font-medium">{{ getJobTypeLabel(job.job_type) }}</p>
+              </div>
+
+              <div *ngIf="job.location">
+                <p class="text-sm text-gray-500 mb-1">Location</p>
+                <p class="font-medium">{{ job.location }}</p>
+              </div>
+
+              <div *ngIf="job.application_deadline">
+                <p class="text-sm text-gray-500 mb-1">Application Deadline</p>
+                <p class="font-medium">{{ job.application_deadline | date }}</p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-500 mb-1">Views</p>
+                <p class="font-medium">{{ job.views_count }} views</p>
+              </div>
+
+              <div *ngIf="job.applications_count">
+                <p class="text-sm text-gray-500 mb-1">Applicants</p>
+                <p class="font-medium">{{ job.applications_count }} applicants</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>
